@@ -1,0 +1,7 @@
+{
+  "_주의": "설치기가 물어서 여기에 채워 준다. 손으로 넣어도 된다. ★이 파일을 남에게 주거나 채팅·로그에 붙여넣지 마라.",
+  "_받는곳": "에보링크 키는 evolink.ai 로그인 → 왼쪽 API Keys → Create 에서 받는다.",
+  "evolink": "",
+  "evolink_image_endpoint": "https://evolink.ai/v1/images/generations",
+  "evolink_image_model": "dall-e-3"
+}

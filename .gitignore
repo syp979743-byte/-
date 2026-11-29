@@ -4,3 +4,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# playlist-factory (ball race video generator)
+playlist-factory/keys.local.json
+playlist-factory/.venv/
+playlist-factory/output/*.mp4
+playlist-factory/output/*.png
+playlist-factory/output/frames_*/
