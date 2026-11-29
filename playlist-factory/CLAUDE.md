@@ -32,9 +32,15 @@ Run the generator with the project's virtualenv Python, not the system one:
 - `ball_race/track.py` — builds the static track (walls, pegs, duplicator
   gate y-positions, finish line) in a pymunk Space.
 - `ball_race/simulate.py` — steps physics, clones balls at gates, detects
-  the winner at the finish line.
+  the winner at the finish line, and records sound events (bounce/
+  duplicate/finish) via pymunk collision callbacks.
 - `ball_race/render.py` — draws each frame with Pillow (no display/GUI
   needed, works headless).
+- `ball_race/audio.py` — synthesizes sound effects procedurally (no
+  external audio files/licensing involved): clicks for bounces, rising
+  tones for duplication, a chime for the finish. Mixed into a WAV that
+  `generate_episode.py` muxes into the mp4 with ffmpeg. Pass `--mute` to
+  skip audio and get a silent video.
 - `ball_race/thumbnail.py` — calls evolink.ai for a thumbnail image; falls
   back to a frame grabbed from the video if the key is missing or the call
   fails. **The evolink.ai image API shape here is a best-effort guess**
@@ -51,7 +57,8 @@ Run the generator with the project's virtualenv Python, not the system one:
 
 - No "assemble many episodes into one long video" step yet — each run is
   one standalone clip.
-- No background music / voiceover track.
+- Sound effects are procedural (bounce/duplicate/finish), not a licensed
+  background music track or voiceover.
 - The evolink.ai thumbnail call is unverified against real docs (see
   above) — if you get real evolink.ai API docs, update
   `ball_race/thumbnail.py::_call_evolink` and `keys.local.json.example`'s

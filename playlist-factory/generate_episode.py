@@ -18,6 +18,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+from ball_race.audio import render_audio, write_wav  # noqa: E402
 from ball_race.render import Renderer  # noqa: E402
 from ball_race.simulate import Simulation  # noqa: E402
 from ball_race.thumbnail import generate_thumbnail  # noqa: E402
@@ -39,8 +40,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     p.add_argument("--max-balls", type=int, default=150)
     p.add_argument("--out-dir", default=str(DEFAULT_OUTPUT_DIR))
     p.add_argument("--keys", default=str(DEFAULT_KEYS_PATH))
-    p.add_argument("--keep-frames", action="store_true", help="Don't delete the intermediate PNG frames after encoding.")
+    p.add_argument("--keep-frames", action="store_true", help="Don't delete the intermediate PNG frames/audio after encoding.")
     p.add_argument("--no-thumbnail", action="store_true", help="Skip thumbnail generation entirely.")
+    p.add_argument("--mute", action="store_true", help="Skip sound effects entirely and produce a silent video.")
     return p.parse_args(argv)
 
 
@@ -96,8 +98,19 @@ def main(argv: list[str]) -> int:
 
     print(f"[sim] done after {rendered_frames} frames, winner={'yes' if sim.winner else 'no'}, peak_balls={peak_balls}")
 
-    encode_video(frames_dir, args.fps, video_path)
+    audio_path = None
+    if not args.mute:
+        video_duration = rendered_frames / args.fps
+        track = render_audio(sim.sound_events, total_duration=video_duration)
+        audio_path = out_dir / f"episode_{slug}.wav"
+        write_wav(audio_path, track)
+        print(f"[audio] {len(sim.sound_events)} sound events rendered -> {audio_path}")
+
+    encode_video(frames_dir, args.fps, audio_path, video_path)
     print(f"[video] saved -> {video_path}")
+
+    if audio_path and not args.keep_frames:
+        audio_path.unlink(missing_ok=True)
 
     if not args.no_thumbnail:
         try:
@@ -120,16 +133,14 @@ def main(argv: list[str]) -> int:
     return 0
 
 
-def encode_video(frames_dir: Path, fps: int, out_path: Path) -> None:
-    cmd = [
-        "ffmpeg", "-y",
-        "-framerate", str(fps),
-        "-i", str(frames_dir / "frame_%06d.png"),
-        "-c:v", "libx264",
-        "-pix_fmt", "yuv420p",
-        "-movflags", "+faststart",
-        str(out_path),
-    ]
+def encode_video(frames_dir: Path, fps: int, audio_path: Path | None, out_path: Path) -> None:
+    cmd = ["ffmpeg", "-y", "-framerate", str(fps), "-i", str(frames_dir / "frame_%06d.png")]
+    if audio_path is not None:
+        cmd += ["-i", str(audio_path)]
+    cmd += ["-c:v", "libx264", "-pix_fmt", "yuv420p"]
+    if audio_path is not None:
+        cmd += ["-c:a", "aac", "-b:a", "160k", "-shortest"]
+    cmd += ["-movflags", "+faststart", str(out_path)]
     subprocess.run(cmd, check=True, capture_output=True, text=True)
 
 

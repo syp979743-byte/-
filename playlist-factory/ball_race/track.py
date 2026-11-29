@@ -15,6 +15,11 @@ PEG_FRICTION = 0.3
 PEG_RADIUS = 10
 WALL_MARGIN = 40
 
+# Collision types, shared with simulate.py, used to trigger bounce sounds.
+BALL_COLLISION_TYPE = 1
+PEG_COLLISION_TYPE = 2
+WALL_COLLISION_TYPE = 3
+
 
 @dataclass
 class Track:
@@ -42,6 +47,7 @@ def build_track(space: pymunk.Space, width: int, height: int, seed: int, num_gat
     for seg in (left, right):
         seg.elasticity = WALL_ELASTICITY
         seg.friction = WALL_FRICTION
+        seg.collision_type = WALL_COLLISION_TYPE
         space.add(seg)
 
     # Scattered pegs between gates create chaotic, "plinko-style" bouncing.
@@ -62,6 +68,7 @@ def build_track(space: pymunk.Space, width: int, height: int, seed: int, num_gat
             peg_shape = pymunk.Circle(peg_body, PEG_RADIUS)
             peg_shape.elasticity = PEG_ELASTICITY
             peg_shape.friction = PEG_FRICTION
+            peg_shape.collision_type = PEG_COLLISION_TYPE
             space.add(peg_body, peg_shape)
             track.pegs.append((x, y))
 
